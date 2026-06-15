@@ -2,7 +2,6 @@ import { useEffect, useState, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Clock, ArrowRight } from 'lucide-react';
 import Navbar from '@/components/argos/Navbar';
-import CustomCursor from '@/components/argos/CustomCursor';
 import Footer from '@/components/argos/Footer';
 import PageHero from '@/components/argos/PageHero';
 import { stories } from '@/lib/watchData';
@@ -53,7 +52,6 @@ export default function Stories() {
 
   return (
     <div className="bg-[#050505] text-[#E4E4E7] min-h-screen">
-      <CustomCursor />
       <Navbar />
       <PageHero
         title="Stories & Journal"

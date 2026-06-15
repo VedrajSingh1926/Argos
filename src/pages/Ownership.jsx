@@ -3,7 +3,7 @@ import { motion, useInView } from 'framer-motion';
 import { Shield, Wrench, Package, Sparkles, ChevronDown, ChevronUp, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from '@/components/argos/Navbar';
-import CustomCursor from '@/components/argos/CustomCursor';
+
 import Footer from '@/components/argos/Footer';
 import PageHero from '@/components/argos/PageHero';
 import { ownershipData, faqData } from '@/lib/watchData';
@@ -63,7 +63,6 @@ export default function Ownership() {
 
   return (
     <div className="bg-[#050505] text-[#E4E4E7] min-h-screen">
-      <CustomCursor />
       <Navbar />
       <PageHero
         title="Ownership Experience"

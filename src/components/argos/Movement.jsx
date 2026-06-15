@@ -24,16 +24,6 @@ const features = [
     color: '#D4A853',
   },
   {
-    id: 'steel',
-    title: '316L Stainless Steel',
-    subtitle: 'Surgical-Grade Material',
-    description: 'Every Argos case is machined from solid 316L stainless steel — the same grade used in surgical instruments. Exceptionally corrosion-resistant, hypoallergenic, and built to age gracefully.',
-    stat: '316L',
-    statLabel: 'Steel Grade',
-    position: 'br',
-    color: '#A0A0B0',
-  },
-  {
     id: 'warranty',
     title: 'Lifetime Warranty',
     subtitle: 'On Movement',
@@ -43,9 +33,19 @@ const features = [
     position: 'bl',
     color: '#C5A059',
   },
+  {
+    id: 'steel',
+    title: '316L Stainless Steel',
+    subtitle: 'Surgical-Grade Material',
+    description: 'Every Argos case is machined from solid 316L stainless steel — the same grade used in surgical instruments. Exceptionally corrosion-resistant, hypoallergenic, and built to age gracefully.',
+    stat: '316L',
+    statLabel: 'Steel Grade',
+    position: 'br',
+    color: '#A0A0B0',
+  },
 ];
 
-function CalloutPanel({ feature, index, isActive, isInView }) {
+function CalloutPanel({ feature, index, isActive, isInView, onHover, onLeave }) {
   const delay = index * 0.15;
   const isLeft = feature.position === 'tl' || feature.position === 'bl';
   const isTop = feature.position === 'tl' || feature.position === 'tr';
@@ -58,17 +58,21 @@ function CalloutPanel({ feature, index, isActive, isInView }) {
       transition={{ duration: 0.7, delay: 0.4 + delay, ease: [0.16, 1, 0.3, 1] }}
     >
       <motion.div
-        className="relative p-5 md:p-6 rounded-2xl transition-all duration-500"
+        className="relative p-5 md:p-6 rounded-2xl transition-all duration-500 cursor-pointer"
+        onMouseEnter={onHover}
+        whileHover={{ scale: 1.03 }}
         animate={{
-          backgroundColor: isActive ? 'rgba(197,160,89,0.06)' : 'rgba(12,12,16,0.4)',
-          borderColor: isActive ? 'rgba(197,160,89,0.25)' : 'rgba(26,26,29,0.4)',
-          opacity: isActive ? 1 : 0.5,
+          backgroundColor: isActive ? 'rgba(197,160,89,0.08)' : 'rgba(12,12,16,0.4)',
+          borderColor: isActive ? 'rgba(197,160,89,0.35)' : 'rgba(26,26,29,0.4)',
+          opacity: isActive ? 1 : 0.6,
         }}
         style={{ border: '1px solid', backdropFilter: 'blur(8px)' }}
       >
         {/* Connector dot */}
-        <div className="hidden md:block absolute w-2.5 h-2.5 rounded-full bg-[#C5A059] shadow-[0_0_8px_rgba(197,160,89,0.6)]"
+        <div className="hidden md:block absolute w-2.5 h-2.5 rounded-full transition-all duration-500"
           style={{
+            backgroundColor: isActive ? '#C5A059' : 'rgba(255,255,255,0.1)',
+            boxShadow: isActive ? '0 0 8px rgba(197,160,89,0.6)' : 'none',
             right: isLeft ? '-5px' : 'auto',
             left: !isLeft ? '-5px' : 'auto',
             top: isTop ? '50%' : 'auto',
@@ -118,14 +122,10 @@ export default function Movement() {
   const watchRef = useRef(null);
   const headerInView = useInView(headerRef, { once: true, margin: '-100px' });
   const watchInView = useInView(watchRef, { once: true, margin: '-80px' });
-  const [activeFeature, setActiveFeature] = useState(0);
+  const [hoveredIndex, setHoveredIndex] = useState(0);
+
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [spotPos, setSpotPos] = useState({ x: 50, y: 50 });
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end end'],
-  });
 
   const handleMouseMove = useCallback((e) => {
     if (!watchRef.current) return;
@@ -135,14 +135,6 @@ export default function Movement() {
     setMousePos({ x, y });
     setSpotPos((prev) => ({ x: prev.x + (x - prev.x) * 0.08, y: prev.y + (y - prev.y) * 0.08 }));
   }, []);
-
-  useEffect(() => {
-    const unsubscribe = scrollYProgress.on('change', (v) => {
-      const idx = Math.min(3, Math.floor(v * 4.5));
-      setActiveFeature(idx);
-    });
-    return () => unsubscribe();
-  }, [scrollYProgress]);
 
   return (
     <section
@@ -219,7 +211,7 @@ export default function Movement() {
                 transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
               >
                 <img
-                  src="https://media.base44.com/images/public/6a2ee8d38e48354c2c1fc9bc/b96018c25_mainimage.png"
+                  src="/watch-exploded.jpg"
                   alt="Argos Apollo III — Exploded View"
                   className="w-full h-auto object-contain relative z-10 drop-shadow-[0_30px_60px_rgba(0,0,0,0.6)]"
                 />
@@ -270,32 +262,41 @@ export default function Movement() {
 
                 return (
                   <g key={feature.id}>
-                    <path
+                    <motion.path
                       d={d}
                       fill="none"
-                      stroke={activeFeature === i ? feature.color : 'rgba(255,255,255,0.06)'}
-                      strokeWidth={activeFeature === i ? 1.2 : 0.6}
-                      strokeDasharray={activeFeature === i ? '0' : '4 6'}
-                      style={{ transition: 'all 0.8s cubic-bezier(0.16, 1, 0.3, 1)' }}
+                      stroke={hoveredIndex === i ? feature.color : 'rgba(255,255,255,0.06)'}
+                      strokeWidth={hoveredIndex === i ? 1.5 : 0.8}
+                      strokeDasharray={hoveredIndex === i ? '0' : '4 6'}
+                      initial={{ pathLength: 0, opacity: 0 }}
+                      animate={watchInView ? { pathLength: 1, opacity: 1 } : {}}
+                      transition={{ duration: 1.5, delay: 0.6 + i * 0.2, ease: "easeInOut" }}
+                      style={{ transition: 'stroke 0.8s, stroke-width 0.8s' }}
                     />
-                    <circle
+                    <motion.circle
                       cx={endX}
                       cy={endY}
-                      r={activeFeature === i ? 4 : 2.5}
-                      fill={activeFeature === i ? feature.color : 'rgba(255,255,255,0.15)'}
+                      r={hoveredIndex === i ? 4 : 2.5}
+                      fill={hoveredIndex === i ? feature.color : 'rgba(255,255,255,0.15)'}
+                      initial={{ scale: 0 }}
+                      animate={watchInView ? { scale: 1 } : {}}
+                      transition={{ duration: 0.5, delay: 0.8 + i * 0.2 }}
                       style={{
-                        filter: activeFeature === i ? `drop-shadow(0 0 6px ${feature.color}80)` : 'none',
-                        transition: 'all 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
+                        filter: hoveredIndex === i ? `drop-shadow(0 0 8px ${feature.color}90)` : 'none',
+                        transition: 'filter 0.8s, fill 0.8s, r 0.8s',
                       }}
                     />
-                    <circle
+                    <motion.circle
                       cx={startX}
                       cy={startY}
-                      r={activeFeature === i ? 5 : 3}
-                      fill={activeFeature === i ? feature.color : 'rgba(255,255,255,0.1)'}
+                      r={hoveredIndex === i ? 5 : 3}
+                      fill={hoveredIndex === i ? feature.color : 'rgba(255,255,255,0.1)'}
+                      initial={{ scale: 0 }}
+                      animate={watchInView ? { scale: 1 } : {}}
+                      transition={{ duration: 0.5, delay: 0.6 + i * 0.2 }}
                       style={{
-                        filter: activeFeature === i ? `drop-shadow(0 0 8px ${feature.color}80)` : 'none',
-                        transition: 'all 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
+                        filter: hoveredIndex === i ? `drop-shadow(0 0 10px ${feature.color}90)` : 'none',
+                        transition: 'filter 0.8s, fill 0.8s, r 0.8s',
                       }}
                     />
                   </g>
@@ -313,8 +314,9 @@ export default function Movement() {
                   <CalloutPanel
                     feature={feature}
                     index={i}
-                    isActive={activeFeature === i}
+                    isActive={hoveredIndex === i}
                     isInView={watchInView}
+                    onHover={() => setHoveredIndex(i)}
                   />
                 </div>
               ))}

@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import Navbar from '@/components/argos/Navbar';
-import CustomCursor from '@/components/argos/CustomCursor';
 import Footer from '@/components/argos/Footer';
 import PageHero from '@/components/argos/PageHero';
 import { aboutData, timelineEvents } from '@/lib/watchData';
@@ -33,7 +32,6 @@ export default function About() {
 
   return (
     <div className="bg-[#050505] text-[#E4E4E7] min-h-screen">
-      <CustomCursor />
       <Navbar />
       <PageHero
         title={aboutData.heroTitle}

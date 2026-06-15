@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { ChevronLeft } from 'lucide-react';
 import Navbar from '@/components/argos/Navbar';
-import CustomCursor from '@/components/argos/CustomCursor';
 import Footer from '@/components/argos/Footer';
 import PageHero from '@/components/argos/PageHero';
 import watches, { collectionInfo } from '@/lib/watchData';
@@ -54,6 +54,7 @@ function ProductCard({ watch, index }) {
 
 export default function OlympusCollection() {
   useEffect(() => { document.documentElement.classList.add('dark'); }, []);
+  const navigate = useNavigate();
   const [filter, setFilter] = useState('all');
   const collection = watches.olympus;
   const info = collectionInfo.olympus;
@@ -61,7 +62,6 @@ export default function OlympusCollection() {
 
   return (
     <div className="bg-[#050505] text-[#E4E4E7] min-h-screen">
-      <CustomCursor />
       <Navbar />
       <PageHero
         title={info.name}
@@ -73,6 +73,11 @@ export default function OlympusCollection() {
 
       <section className="py-16 md:py-24 bg-[#050505]">
         <div className="max-w-[1400px] mx-auto px-6 md:px-12">
+          <div className="mb-8">
+            <button onClick={() => navigate(-1)} className="inline-flex items-center gap-2 text-[#9C9CA5] text-sm font-body hover:text-[#C5A059] transition-colors">
+              <ChevronLeft size={16} /> Back
+            </button>
+          </div>
           <div className="flex items-center gap-3 mb-12 overflow-x-auto pb-2">
             {['all', 'bestseller', 'new', 'limited'].map((f) => (
               <button

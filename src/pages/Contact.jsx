@@ -2,11 +2,9 @@ import { useEffect, useState, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Mail, Phone, MapPin, Instagram, Youtube, Twitter, Send, Loader2 } from 'lucide-react';
 import Navbar from '@/components/argos/Navbar';
-import CustomCursor from '@/components/argos/CustomCursor';
 import Footer from '@/components/argos/Footer';
 import PageHero from '@/components/argos/PageHero';
 import { contactInfo } from '@/lib/watchData';
-import { base44 } from '@/api/base44Client';
 
 const inquiryTypes = [
   'General Inquiry',
@@ -39,12 +37,15 @@ export default function Contact() {
     e.preventDefault();
     setStatus('sending');
     try {
-      await base44.integrations.Core.SendEmail({
+      // Mocking the email send (replace with standard fetch to your backend)
+      console.log('Sending email:', {
         to: contactInfo.email,
         subject: `[${form.inquiry}] New Contact from ${form.name}`,
         body: `Name: ${form.name}\nEmail: ${form.email}\nInquiry Type: ${form.inquiry}\n\nMessage:\n${form.message}`,
         from_name: form.name,
       });
+      // Simulate API call delay
+      await new Promise(resolve => setTimeout(resolve, 1000));
       setStatus('sent');
       setForm({ name: '', email: '', inquiry: 'General Inquiry', message: '' });
     } catch {
@@ -54,7 +55,6 @@ export default function Contact() {
 
   return (
     <div className="bg-[#050505] text-[#E4E4E7] min-h-screen">
-      <CustomCursor />
       <Navbar />
       <PageHero
         title="Get in Touch"

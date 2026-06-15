@@ -3,7 +3,6 @@ import { motion, useInView } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Clock } from 'lucide-react';
 import Navbar from '@/components/argos/Navbar';
-import CustomCursor from '@/components/argos/CustomCursor';
 import Footer from '@/components/argos/Footer';
 import PageHero from '@/components/argos/PageHero';
 import { collectionInfo } from '@/lib/watchData';
@@ -80,7 +79,6 @@ export default function Collections() {
 
   return (
     <div className="bg-[#050505] text-[#E4E4E7] min-h-screen">
-      <CustomCursor />
       <Navbar />
       <PageHero
         title="The Collections"

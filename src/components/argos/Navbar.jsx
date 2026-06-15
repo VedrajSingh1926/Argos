@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, ShoppingBag } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, X, ShoppingBag, ChevronLeft, User } from 'lucide-react';
+import { useCart } from '@/lib/CartContext';
+import { useAuth } from '@/lib/AuthContext';
 
 const navLinks = [
   { label: 'Apollo III', to: '/collections/apollo' },
@@ -13,8 +15,10 @@ const navLinks = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [cartCount] = useState(0);
+  const { cartCount, toggleCart } = useCart();
+  const { user } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -55,7 +59,16 @@ export default function Navbar() {
         }}
       >
         <div className="max-w-[1600px] mx-auto flex items-center justify-between">
-          <motion.div whileHover={{ scale: 1.02 }}>
+          <motion.div whileHover={{ scale: 1.02 }} className="flex items-center gap-4">
+            {location.pathname !== '/' && (
+              <button
+                onClick={() => navigate(-1)}
+                className="hidden md:flex text-[#9C9CA5] hover:text-[#C5A059] transition-colors items-center justify-center p-2 rounded-full hover:bg-[#C5A059]/10"
+                aria-label="Go back"
+              >
+                <ChevronLeft size={20} />
+              </button>
+            )}
             <Link
               to="/"
               className="font-heading text-2xl lg:text-3xl tracking-[0.3em] select-none"
@@ -97,11 +110,22 @@ export default function Navbar() {
             )}
           </div>
 
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-5 md:gap-6">
+            <motion.div
+              className="relative text-[#9C9CA5] hover:text-[#C5A059] transition-colors cursor-pointer"
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              <Link to={user ? "/profile" : "/login"}>
+                <User size={20} />
+              </Link>
+            </motion.div>
+            
             <motion.button
               className="relative text-[#9C9CA5] hover:text-[#C5A059] transition-colors"
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.95 }}
+              onClick={toggleCart}
             >
               <ShoppingBag size={20} />
               {cartCount > 0 && (
@@ -110,6 +134,7 @@ export default function Navbar() {
                 </span>
               )}
             </motion.button>
+            
             <button
               className="lg:hidden text-[#E4E4E7]"
               onClick={() => setMobileOpen(!mobileOpen)}

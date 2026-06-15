@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import Navbar from '@/components/argos/Navbar';
-import CustomCursor from '@/components/argos/CustomCursor';
 import Hero from '@/components/argos/Hero';
 import FeaturedOn from '@/components/argos/FeaturedOn';
 import Movement from '@/components/argos/Movement';
@@ -19,7 +18,6 @@ export default function Home() {
 
   return (
     <div className="bg-[#0A0A0C] text-[#E4E4E7] min-h-screen">
-      <CustomCursor />
       <Navbar />
       <Hero />
       <FeaturedOn />

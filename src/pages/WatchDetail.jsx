@@ -1,11 +1,11 @@
 import { useEffect, useState, useRef } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion, useScroll, useTransform, useInView } from 'framer-motion';
 import { ArrowRight, ChevronLeft, Shield, Wrench, Package, Sparkles, ZoomIn } from 'lucide-react';
 import Navbar from '@/components/argos/Navbar';
-import CustomCursor from '@/components/argos/CustomCursor';
 import Footer from '@/components/argos/Footer';
 import { getWatchBySlug, allWatches } from '@/lib/watchData';
+import { useCart } from '@/lib/CartContext';
 
 const specLabels = {
   movement: 'Movement',
@@ -40,7 +40,9 @@ function RelatedCard({ watch }) {
 
 export default function WatchDetail() {
   const { slug } = useParams();
+  const navigate = useNavigate();
   const watch = getWatchBySlug(slug);
+  const { addToCart } = useCart();
   useEffect(() => { document.documentElement.classList.add('dark'); }, []);
 
   const containerRef = useRef(null);
@@ -72,7 +74,6 @@ export default function WatchDetail() {
 
   return (
     <div ref={containerRef} className="bg-[#050505] text-[#E4E4E7] min-h-screen">
-      <CustomCursor />
       <Navbar />
 
       {/* Sticky Watch Viewer */}
@@ -109,9 +110,9 @@ export default function WatchDetail() {
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 md:px-12">
           <div className="flex flex-col lg:flex-row gap-8 md:gap-12 lg:gap-20">
             <div className="lg:w-1/2 lg:sticky lg:top-24 lg:self-start">
-              <Link to="/collections" className="inline-flex items-center gap-2 text-[#9C9CA5] text-sm mb-6 md:mb-8 font-body hover:text-[#C5A059] transition-colors">
-                <ChevronLeft size={16} /> Back to Collections
-              </Link>
+              <button onClick={() => navigate(-1)} className="inline-flex items-center gap-2 text-[#9C9CA5] text-sm mb-6 md:mb-8 font-body hover:text-[#C5A059] transition-colors">
+                <ChevronLeft size={16} /> Back
+              </button>
               <motion.p className="text-[#C5A059] text-xs tracking-[0.3em] uppercase mb-3 md:mb-4 font-body" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>
                 {watch.collection}
               </motion.p>
@@ -135,8 +136,21 @@ export default function WatchDetail() {
               </motion.div>
 
               <motion.div className="flex flex-col sm:flex-row gap-3" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.4 }}>
-                <button className="px-6 sm:px-8 py-3 bg-[#C5A059] text-[#050505] text-xs sm:text-sm tracking-wider uppercase rounded-full font-body hover:bg-[#D4B36A] transition-colors">Add to Cart</button>
-                <button className="px-6 sm:px-8 py-3 border border-[#C5A059]/30 text-[#C5A059] text-xs sm:text-sm tracking-wider uppercase rounded-full font-body hover:bg-[#C5A059]/10 transition-colors">Buy Now</button>
+                <button 
+                  onClick={() => addToCart(watch)}
+                  className="px-6 sm:px-8 py-3 bg-[#C5A059] text-[#050505] text-xs sm:text-sm tracking-wider uppercase rounded-full font-body hover:bg-[#D4B36A] transition-colors"
+                >
+                  Add to Cart
+                </button>
+                <button 
+                  onClick={() => {
+                    addToCart(watch);
+                    navigate('/checkout');
+                  }}
+                  className="px-6 sm:px-8 py-3 border border-[#C5A059]/30 text-[#C5A059] text-xs sm:text-sm tracking-wider uppercase rounded-full font-body hover:bg-[#C5A059]/10 transition-colors"
+                >
+                  Buy Now
+                </button>
               </motion.div>
             </div>
 
